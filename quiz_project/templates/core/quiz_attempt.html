@@ -1,0 +1,64 @@
+
+<div style="position:fixed;top:50px;right:10px;background:#007bff;color:white;padding:10px;border-radius:8px;z-index:9999;">
+Time Left: <span id="quizTimer">10:00</span>
+</div>
+<button type="button" onclick="readQuestion()" style="position:fixed;top:100px;right:10px;z-index:9999;">🔊 Read</button>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+ let seconds=600;
+ const timer=setInterval(function(){
+   let m=Math.floor(seconds/60), s=seconds%60;
+   const el=document.getElementById('quizTimer');
+   if(el){el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+   if(seconds<=0){clearInterval(timer); alert('Time up!'); const f=document.querySelector('form'); if(f) f.submit();}
+   seconds--;
+ },1000);
+});
+function readQuestion(){
+ let text = document.body.innerText;
+ let speech = new SpeechSynthesisUtterance(text.slice(0,500));
+ window.speechSynthesis.speak(speech);
+}
+</script>
+
+{% extends 'core/base.html' %}
+{% block content %}
+
+<div class="card shadow-sm p-4">
+    <h4>Question {{ question_number }} of {{ total_questions }}</h4>
+    <p class="lead">{{ question.text }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {% for option in options %}
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="option" id="option{{ option.id }}" value="{{ option.id }}">
+                <label class="form-check-label" for="option{{ option.id }}">
+                    {{ option.text }}
+                </label>
+            </div>
+        {% endfor %}
+        <hr>
+        <button type="submit" class="btn btn-primary mt-3">Submit Answer</button>
+    </form>
+
+    <div class="mt-3">
+        <p><strong>Time Left:</strong> <span id="timer">30</span> seconds</p>
+    </div>
+</div>
+
+<script>
+    let timeLeft = 30;
+    const timer = document.getElementById('timer');
+
+    const countdown = setInterval(() => {
+        timeLeft--;
+        timer.innerText = timeLeft;
+        if (timeLeft <= 0) {
+            clearInterval(countdown);
+            document.querySelector('form').submit();  // auto-submit
+        }
+    }, 1000);
+</script>
+
+{% endblock %}
